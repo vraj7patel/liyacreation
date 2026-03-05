@@ -1,0 +1,155 @@
+<section class="shop-by-category">
+  <div class="section-header">
+    <h2 class="section-title">Shop by Category</h2>
+    <p class="section-subtitle">Discover our exquisite collection</p>
+  </div>
+
+  <!-- Navigation Arrows -->
+  <button 
+    class="nav-arrow nav-prev" 
+    (click)="scrollPrev()"
+    aria-label="Previous categories"
+  >
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <polyline points="15 18 9 12 15 6"></polyline>
+    </svg>
+  </button>
+
+  <button 
+    class="nav-arrow nav-next" 
+    (click)="scrollNext()"
+    aria-label="Next categories"
+  >
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <polyline points="9 18 15 12 9 6"></polyline>
+    </svg>
+  </button>
+
+  <!-- Categories Marquee Container -->
+  <div 
+    #scrollContainer
+    class="categories-container"
+    (mouseenter)="isPaused.set(true)"
+    (mouseleave)="isPaused.set(false)"
+    role="region"
+    aria-label="Categories carousel"
+    tabindex="0"
+  >
+    <div class="categories-track">
+      @for (category of visibleCategories(); track category._id) {
+        <article 
+          class="category-card"
+          [class.is-hovered]="isHovered() === category._id"
+          [class.is-active]="activeCategory === category._id"
+          [class.is-premium]="category.isPremium"
+          (mouseenter)="onMouseEnter(category._id)"
+          (mouseleave)="onMouseLeave()"
+          (click)="onCategoryClick(category)"
+          (keydown)="onCategoryKeydown($event, category)"
+          role="button"
+          tabindex="0"
+          [attr.aria-label]="'Shop ' + category.name + ' (' + category.productCount + ' products)'"
+        >
+          <!-- Image -->
+          <div class="category-image">
+            <img 
+              [src]="getImageUrl(category.image)" 
+              [alt]="category.name"
+              loading="lazy"
+              width="400"
+              height="300"
+            />
+            
+            <!-- Premium Badge -->
+            @if (category.isPremium) {
+              <span class="premium-badge">PREMIUM</span>
+            }
+
+            <!-- Gold Overlay Gradient -->
+            <div class="image-overlay"></div>
+          </div>
+
+          <!-- Content -->
+          <div class="category-content">
+            <h3 class="category-name">{{ category.name }}</h3>
+            <span class="product-count">{{ category.productCount }} Products</span>
+            
+            <!-- Shop Now Button -->
+            <span class="shop-btn">
+              <span class="shop-btn-text">SHOP NOW</span>
+              <span class="shop-btn-icon">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <line x1="5" y1="12" x2="19" y2="12"></line>
+                  <polyline points="12 5 19 12 12 19"></polyline>
+                </svg>
+              </span>
+            </span>
+          </div>
+
+          <!-- Gold Shimmer Border -->
+          <div class="shimmer-border">
+            <div class="shimmer-line"></div>
+          </div>
+        </article>
+      }
+
+      <!-- Duplicate categories for seamless infinite scroll -->
+      @for (category of visibleCategories(); track 'dup-' + category._id) {
+        <article 
+          class="category-card"
+          [class.is-hovered]="isHovered() === category._id"
+          [class.is-active]="activeCategory === category._id"
+          [class.is-premium]="category.isPremium"
+          (mouseenter)="onMouseEnter(category._id)"
+          (mouseleave)="onMouseLeave()"
+          (click)="onCategoryClick(category)"
+          (keydown)="onCategoryKeydown($event, category)"
+          role="button"
+          tabindex="0"
+          [attr.aria-label]="'Shop ' + category.name + ' (' + category.productCount + ' products)'"
+        >
+          <div class="category-image">
+            <img 
+              [src]="getImageUrl(category.image)" 
+              [alt]="category.name"
+              loading="lazy"
+              width="400"
+              height="300"
+            />
+            @if (category.isPremium) {
+              <span class="premium-badge">PREMIUM</span>
+            }
+            <div class="image-overlay"></div>
+          </div>
+          <div class="category-content">
+            <h3 class="category-name">{{ category.name }}</h3>
+            <span class="product-count">{{ category.productCount }} Products</span>
+            <span class="shop-btn">
+              <span class="shop-btn-text">SHOP NOW</span>
+              <span class="shop-btn-icon">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <line x1="5" y1="12" x2="19" y2="12"></line>
+                  <polyline points="12 5 19 12 12 19"></polyline>
+                </svg>
+              </span>
+            </span>
+          </div>
+          <div class="shimmer-border">
+            <div class="shimmer-line"></div>
+          </div>
+        </article>
+      }
+    </div>
+  </div>
+
+  <!-- Scroll Indicators -->
+  <div class="scroll-indicators">
+    @for (category of visibleCategories(); track category._id; let i = $index) {
+      <button 
+        class="indicator"
+        [class.active]="i === 0"
+        [attr.aria-label]="'Go to ' + category.name"
+      ></button>
+    }
+  </div>
+</section>

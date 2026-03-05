@@ -1,0 +1,1 @@
+import"./chunk-TMC7WMLO.js";var t=[{path:"login",loadComponent:()=>import("./chunk-V5YW6YTR.js").then(o=>o.LoginComponent)},{path:"register",loadComponent:()=>import("./chunk-33OEGOKB.js").then(o=>o.RegisterComponent)},{path:"",redirectTo:"login",pathMatch:"full"}];export{t as AUTH_ROUTES};

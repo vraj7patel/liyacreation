@@ -1,0 +1,223 @@
+<div 
+  class="premium-card"
+  [class.theme-gold]="colorTheme === 'gold'"
+  [class.theme-royal-blue]="colorTheme === 'royal-blue'"
+  [class.theme-emerald]="colorTheme === 'emerald'"
+  [class.is-hovered]="isHovered()"
+  [class.is-out-of-stock]="isOutOfStock()"
+  (mouseenter)="onMouseEnter()"
+  (mouseleave)="onMouseLeave()"
+  [attr.aria-label]="getAriaLabel()"
+  role="article">
+
+  <!-- Badge: Limited Edition -->
+  <div class="badge-limited" *ngIf="product.isPremium">
+    <span class="badge-text">LIMITED EDITION</span>
+    <span class="badge-shimmer"></span>
+  </div>
+
+  <!-- Badge: Discount -->
+  <div class="badge-discount" *ngIf="hasDiscount()">
+    <span>-{{ discountPercent() }}%</span>
+  </div>
+
+  <!-- Image Container -->
+  <div class="image-container">
+    <a [routerLink]="['/products', product._id]" class="image-link">
+      <!-- Skeleton loader -->
+      <div class="image-skeleton" *ngIf="!imageLoaded()"></div>
+      
+      <!-- Main image -->
+      <img 
+        [src]="primaryImage()"
+        [alt]="product.name"
+        (load)="onImageLoad()"
+        (error)="onImageError()"
+        [class.loaded]="imageLoaded()"
+        loading="lazy"
+        width="400"
+        height="500"
+      />
+      
+      <!-- Hover overlay with quick actions -->
+      <div class="image-overlay" [class.visible]="isHovered()">
+        <button 
+          *ngIf="showQuickView"
+          class="quick-view-btn"
+          (click)="onQuickView($event)"
+          aria-label="Quick view"
+        >
+          <i class="fas fa-eye"></i>
+          <span>Quick View</span>
+        </button>
+      </div>
+    </a>
+
+    <!-- ========== PREMIUM GOLD WISHLIST BUTTON ========== -->
+    <!-- Show only when logged in OR show login prompt when clicked -->
+    <button 
+      *ngIf="showWishlist"
+      class="wishlist-btn"
+      [class.filled]="isInWishlist()"
+      [class.animating]="wishlistAnimating()"
+      [class.show-login-prompt]="!isLoggedIn()"
+      (click)="onToggleWishlist($event)"
+      [attr.aria-label]="isLoggedIn() ? wishlistTooltip() : 'Sign in to add to wishlist'"
+      [title]="isLoggedIn() ? wishlistTooltip() : 'Sign in to add to wishlist'"
+    >
+      <span class="wishlist-icon-wrapper">
+        <!-- Empty Heart (Outline) -->
+        <svg 
+          *ngIf="!isInWishlist()"
+          xmlns="http://www.w3.org/2000/svg" 
+          viewBox="0 0 24 24" 
+          fill="none" 
+          stroke="currentColor" 
+          stroke-width="1.5" 
+          stroke-linecap="round" 
+          stroke-linejoin="round"
+          class="heart-outline"
+        >
+          <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+        </svg>
+        
+        <!-- Filled Heart (Solid) -->
+        <svg 
+          *ngIf="isInWishlist()"
+          xmlns="http://www.w3.org/2000/svg" 
+          viewBox="0 0 24 24" 
+          fill="currentColor"
+          stroke="currentColor" 
+          stroke-width="1"
+          stroke-linecap="round" 
+          stroke-linejoin="round"
+          class="heart-filled"
+        >
+          <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+        </svg>
+      </span>
+      
+      <!-- Tooltip - shows different message based on login status -->
+      <span class="wishlist-tooltip">
+        @if (isLoggedIn()) {
+          {{ wishlistTooltip() }}
+        } @else {
+          Sign in to wishlist
+        }
+      </span>
+    </button>
+    <!-- ========== END WISHLIST BUTTON ========== -->
+
+    <!-- Out of stock overlay -->
+    <div class="stock-overlay" *ngIf="isOutOfStock()">
+      <span>Sold Out</span>
+    </div>
+  </div>
+
+  <!-- Product Info -->
+  <div class="product-info">
+    <!-- Category -->
+    <span class="product-category">{{ product.category }}</span>
+
+    <!-- Name -->
+    <h3 class="product-name">
+      <a [routerLink]="['/products', product._id]">{{ product.name }}</a>
+    </h3>
+
+    <!-- Rating -->
+    <div class="product-rating" *ngIf="product.rating">
+      <div class="stars">
+        <ng-container *ngFor="let star of [].constructor(5); let i = index">
+          <i 
+            class="fas fa-star"
+            [class.filled]="i < starRating().full"
+            [class.half]="i === starRating().full && starRating().hasHalf"
+          ></i>
+        </ng-container>
+      </div>
+      <span class="reviews-count" *ngIf="product.reviewsCount">
+        ({{ product.reviewsCount }})
+      </span>
+    </div>
+
+    <!-- Price -->
+    <div class="product-price">
+      <span class="current-price">₹{{ displayPrice() | number:'1.0-0' }}</span>
+      <span class="original-price" *ngIf="displayOriginalPrice()">
+        ₹{{ displayOriginalPrice() | number:'1.0-0' }}
+      </span>
+      <span class="discount-badge" *ngIf="hasDiscount()">
+        {{ discountPercent() }}% OFF
+      </span>
+    </div>
+
+    <!-- Sizes -->
+    <div class="size-selector" *ngIf="availableSizes().length > 1">
+      <span class="size-label">Size:</span>
+      <div class="sizes">
+        <button 
+          *ngFor="let size of availableSizes(); trackBy: trackByFn"
+          class="size-btn"
+          [class.selected]="selectedSize() === size"
+          (click)="selectSize(size)"
+          type="button"
+        >
+          {{ size }}
+        </button>
+      </div>
+    </div>
+
+    <!-- Add to Cart - Only show when user is logged in -->
+    <div class="add-to-cart-section" *ngIf="showAddToCart && isLoggedIn()">
+      
+      <!-- Quantity Selector -->
+      <div class="quantity-section" *ngIf="enableQuantitySelector && !isOutOfStock()">
+        <button 
+          class="qty-btn qty-minus"
+          (click)="decrementQuantity()"
+          [disabled]="quantity() <= 1"
+          aria-label="Decrease quantity"
+        >
+          <i class="fas fa-minus"></i>
+        </button>
+        <span class="qty-value">{{ quantity() }}</span>
+        <button 
+          class="qty-btn qty-plus"
+          (click)="incrementQuantity()"
+          [disabled]="quantity() >= product.stock"
+          aria-label="Increase quantity"
+        >
+          <i class="fas fa-plus"></i>
+        </button>
+      </div>
+
+      <!-- Add to Cart Button -->
+      <button 
+        class="add-to-cart-btn"
+        [class.loading]="isAddingToCart()"
+        [disabled]="isOutOfStock() || isAddingToCart()"
+        (click)="onAddToCart($event)"
+      >
+        <span class="btn-content" *ngIf="!isAddingToCart()">
+          <i class="fas fa-shopping-bag"></i>
+          <span>{{ isOutOfStock() ? 'Sold Out' : 'Add to Cart' }}</span>
+        </span>
+        <span class="btn-loading" *ngIf="isAddingToCart()">
+          <i class="fas fa-spinner fa-spin"></i>
+          <span>Adding...</span>
+        </span>
+      </button>
+    </div>
+
+    <!-- Login Prompt for non-logged in users -->
+    <div class="login-prompt-section" *ngIf="showAddToCart && !isLoggedIn()">
+      <button 
+        class="login-to-add-btn"
+        (click)="onAddToCart($event)"
+      >
+        <i class="fas fa-sign-in-alt"></i>
+        <span>Sign in to Buy</span>
+      </button>
+    </div>
+  </div>
+</div>
